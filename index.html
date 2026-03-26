@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="UTF-8"></head>
+<body>
+<script>
+// Настройка страницы
+document.body.style.cssText = 'font-family:Arial;background:#f0f2f5;margin:0;padding:20px';
+
+const container = document.createElement('div');
+container.style.cssText = 'max-width:900px;margin:0 auto;background:white;border-radius:12px;padding:25px';
+document.body.appendChild(container);
+
+// Заголовок
+const title = document.createElement('h1');
+title.textContent = 'Банковская карта';
+title.style.textAlign = 'center';
+container.appendChild(title);
+
+// Обёртка
+const wrap = document.createElement('div');
+wrap.style.cssText = 'display:flex;gap:30px;flex-wrap:wrap';
+container.appendChild(wrap);
+
+// Форма
+const form = document.createElement('div');
+form.style.cssText = 'flex:1;min-width:280px';
+wrap.appendChild(form);
+
+// Поля формы
+const bank = createInput(form, 'Банк', 'select', ['Сбербанк','Тинькофф','Альфа-Банк','ВТБ']);
+const system = createInput(form, 'Платёжная система', 'select', ['Visa','MasterCard','МИР']);
+const number = createInput(form, 'Номер карты', 'text', null, '0000 0000 0000 0000', 19);
+const holder = createInput(form, 'Имя держателя', 'text', null, 'CARDHOLDER');
+const date = createInput(form, 'Срок (ММ/ГГ)', 'text', null, 'MM/YY', 5);
+
+// Кнопка
+const btn = document.createElement('button');
+btn.textContent = 'Отправить';
+btn.style.cssText = 'width:100%;padding:12px;background:#4CAF50;color:white;border:none;border-radius:6px;font-size:16px;cursor:pointer;margin-top:10px';
+form.appendChild(btn);
+
+// Превью карты
+const preview = document.createElement('div');
+preview.style.cssText = 'flex:0 0 320px;display:flex;justify-content:center;align-items:center';
+wrap.appendChild(preview);
+
+const card = document.createElement('div');
+card.style.cssText = 'width:300px;height:180px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:10px;padding:18px;color:white;position:relative';
+preview.appendChild(card);
+
+// Логотип банка (вверху слева)
+const bankLogo = document.createElement('div');
+bankLogo.textContent = 'БАНК';
+bankLogo.style.cssText = 'position:absolute;top:15px;left:18px;background:rgba(255,255,255,0.2);padding:5px 10px;border-radius:4px;font-size:12px';
+card.appendChild(bankLogo);
+
+// Номер карты (по центру)
+const cardNum = document.createElement('div');
+cardNum.textContent = '0000 0000 0000 0000';
+cardNum.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-family:monospace;letter-spacing:1px;text-align:center;width:100%';
+card.appendChild(cardNum);
+
+// Низ карты - имя, срок, логотип системы
+const footer = document.createElement('div');
+footer.style.cssText = 'position:absolute;bottom:15px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-end';
+card.appendChild(footer);
+
+// Имя держателя (слева внизу)
+const holderDiv = document.createElement('div');
+holderDiv.innerHTML = '<div style="font-size:7px;opacity:0.8;margin-bottom:2px">CARD HOLDER</div><div id="hVal" style="font-size:13px;font-weight:bold">CARDHOLDER</div>';
+footer.appendChild(holderDiv);
+
+// Срок действия (по центру внизу)
+const dateDiv = document.createElement('div');
+dateDiv.style.cssText = 'text-align:center';
+dateDiv.innerHTML = '<div style="font-size:7px;opacity:0.8;margin-bottom:2px">EXPIRES</div><div id="dVal" style="font-size:13px;font-weight:bold">MM/YY</div>';
+footer.appendChild(dateDiv);
+
+// Логотип платёжной системы (справа внизу)
+const sysLogo = document.createElement('div');
+sysLogo.textContent = 'VISA';
+sysLogo.style.cssText = 'background:white;color:#1A1F71;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:16px';
+footer.appendChild(sysLogo);
+
+// Таблица
+const tableDiv = document.createElement('div');
+tableDiv.style.marginTop = '25px';
+container.appendChild(tableDiv);
+
+const tableTitle = document.createElement('h3');
+tableTitle.textContent = 'Отправленные данные:';
+tableDiv.appendChild(tableTitle);
+
+const table = document.createElement('table');
+table.style.cssText = 'width:100%;border-collapse:collapse';
+tableDiv.appendChild(table);
+
+const thead = document.createElement('thead');
+thead.style.cssText = 'background:#4CAF50;color:white';
+table.appendChild(thead);
+
+const hRow = document.createElement('tr');
+['Банк','Система','Номер','Держатель','Срок'].forEach(t => {
+  const th = document.createElement('th');
+  th.textContent = t;
+  th.style.cssText = 'padding:10px;border:1px solid #ddd';
+  hRow.appendChild(th);
+});
+thead.appendChild(hRow);
+
+const tbody = document.createElement('tbody');
+table.appendChild(tbody);
+
+// Функция создания поля
+function createInput(parent, label, type, opts, placeholder, max) {
+  const lbl = document.createElement('label');
+  lbl.textContent = label + ':';
+  lbl.style.cssText = 'display:block;margin-bottom:4px;font-weight:bold';
+  parent.appendChild(lbl);
+
+  let input;
+  if (type === 'select') {
+    input = document.createElement('select');
+    input.style.cssText = 'width:100%;padding:8px;margin-bottom:12px;border:1px solid #ccc;border-radius:6px';
+    const def = document.createElement('option');
+    def.value = ''; def.textContent = 'Выберите...';
+    input.appendChild(def);
+    opts.forEach(o => {
+      const op = document.createElement('option');
+      op.value = o; op.textContent = o;
+      input.appendChild(op);
+    });
+  } else {
+    input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = placeholder;
+    if (max) input.maxLength = max;
+    input.style.cssText = 'width:100%;padding:8px;margin-bottom:12px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box';
+  }
+  parent.appendChild(input);
+  return input;
+}
+
+// Обновление превью
+function update() {
+  bankLogo.textContent = bank.value || 'БАНК';
+  sysLogo.textContent = system.value || 'VISA';
+  cardNum.textContent = number.value || '0000 0000 0000 0000';
+  document.getElementById('hVal').textContent = (holder.value || 'CARDHOLDER').toUpperCase();
+  document.getElementById('dVal').textContent = date.value || 'MM/YY';
+
+  if (system.value === 'Visa') {
+    card.style.background = 'linear-gradient(135deg,#1A1F71,#3B449C)';
+    sysLogo.style.color = '#1A1F71';
+  } else if (system.value === 'MasterCard') {
+    card.style.background = 'linear-gradient(135deg,#EB001B,#F79E1B)';
+    sysLogo.style.color = '#EB001B';
+  } else if (system.value === 'МИР') {
+    card.style.background = 'linear-gradient(135deg,#00AEEF,#0066B3)';
+    sysLogo.style.color = '#0066B3';
+  } else {
+    card.style.background = 'linear-gradient(135deg,#667eea,#764ba2)';
+  }
+}
+
+// Форматирование
+number.oninput = e => {
+  let v = e.target.value.replace(/\s/g,'').replace(/\D/g,'');
+  e.target.value = v.match(/.{1,4}/g)?.join(' ') || v;
+  update();
+};
+
+date.oninput = e => {
+  let v = e.target.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2,4);
+  e.target.value = v;
+  update();
+};
+
+bank.onchange = update;
+system.onchange = update;
+holder.oninput = update;
+
+// Отправка
+btn.onclick = e => {
+  e.preventDefault();
+  if (!bank.value || !system.value || !number.value || !holder.value || !date.value) {
+    alert('Заполните все поля!'); return;
+  }
+  if (number.value.replace(/\s/g,'').length !== 16) {
+    alert('Номер карты — 16 цифр!'); return;
+  }
+
+  const row = document.createElement('tr');
+  [bank.value, system.value, number.value, holder.value.toUpperCase(), date.value].forEach(t => {
+    const td = document.createElement('td');
+    td.textContent = t;
+    td.style.cssText = 'padding:10px;border:1px solid #ddd';
+    row.appendChild(td);
+  });
+  tbody.appendChild(row);
+
+  bank.value = system.value = number.value = holder.value = date.value = '';
+  update();
+  tableDiv.scrollIntoView({behavior:'smooth'});
+};
+
+btn.onmouseenter = () => btn.style.background = '#45a049';
+btn.onmouseleave = () => btn.style.background = '#4CAF50';
+
+update();
+</script>
+</body>
+</html>
